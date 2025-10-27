@@ -1,0 +1,325 @@
+<!DOCTYPE html> <!-- Define o tipo de documento como HTML5 -->
+<html lang="pt-BR"> <!-- Define o idioma principal da página como português brasileiro -->
+
+<head>
+    <meta charset="UTF-8"> <!-- Define o conjunto de caracteres como UTF-8, aceitando acentuação -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Faz o layout se adaptar a dispositivos móveis -->
+    <title>Adivinhe o Pokémon</title> <!-- Define o título que aparece na aba do navegador -->
+
+    <style>
+        /* ==================== ESTILOS GERAIS ==================== */
+        body {
+            font-family: Arial, sans-serif;
+            /* Fonte principal */
+            background-color: #323232;
+            /* Cor de fundo clara */
+            display: flex;
+            /* Ativa Flexbox para alinhamento */
+            flex-direction: column;
+            /* Organiza os filhos em coluna (um embaixo do outro) */
+            align-items: center;
+            /* Centraliza o conteúdo horizontalmente */
+            justify-content: center;
+            /* Centraliza o conteúdo verticalmente */
+            height: 100vh;
+            /* Altura igual a 100% da altura da tela */
+            margin: 0;
+            /* Remove margens padrão */
+        }
+
+        h1 {
+            color: #e6e6e6;
+            /* Cor escura para o título */
+            margin-bottom: 20px;
+            /* Espaço abaixo do título */
+        }
+
+        /* ==================== ESTILOS DO CONTAINER DO JOGO ==================== */
+        #jogo {
+            background-color: #202020;
+            /* Fundo branco */
+            padding: 20px;
+            /* Espaço interno */
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            /* Sombra ao redor */
+            text-align: center;
+            /* Centraliza texto */
+            max-width: 400px;
+            /* Largura máxima */
+            width: 100%;
+            /* Ocupa toda a largura até o limite */
+            height: 600px;
+            border: 2px solid rgba(1, 174, 29, 0.969);
+            box-shadow: 2px 2px 20px  rgba(1, 174, 29, 0.969);
+            margin-bottom: 30px;
+        }
+
+        /* ==================== ESTILO DAS DICAS ==================== */
+        #dicas {
+            margin-top: 80px;
+            margin-bottom: 50px;
+            /* Espaço abaixo das dicas */
+        }
+
+        #dicas p {
+            margin: 5px 0;
+            /* Espaço vertical entre parágrafos */
+            color: #ffffff;
+            /* Cor do texto das dicas */
+        }
+
+        #dicas p strong {
+            color: #ffffff;
+            /* Cor mais forte para os títulos das dicas */
+        }
+
+        /* ==================== ESTILO DA IMAGEM DO POKÉMON ==================== */
+        #imagem-pokemon {
+            width: 150px;
+            /* Largura da imagem */
+            height: 150px;
+            /* Altura da imagem */
+            margin: 10px auto;
+            /* Espaço vertical e centralização */
+            filter: blur(5px) grayscale(100%) brightness(0) contrast(200%);
+            /* Aplica um filtro para deixar a imagem desfocada e escurecida (silhueta) */
+            opacity: 0.7;
+            /* Deixa a imagem semi-transparente */
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            pointer-events: none;
+            pointer-events: none;
+            /* Impede interações com a imagem */
+            user-drag: none;
+            /* Bloqueia arraste em navegadores modernos */
+            -webkit-user-drag: none;
+            /* Para compatibilidade com Safari */
+            -webkit-touch-callout: none;
+            /* Impede menu de contexto no iOS */
+            -webkit-user-select: none;
+            /* Impede seleção de texto no Safari */
+            -moz-user-select: none;
+            /* Impede seleção no Firefox */
+            -ms-user-select: none;
+            /* Para Internet Explorer */
+            user-select: none;
+            /* Padrão moderno */
+            margin-top: 30px;
+        }
+
+        /* ==================== ESTILO DO INPUT E BOTÃO ==================== */
+        #entrada-palpite {
+            padding: 10px;
+            /* Espaçamento interno */
+            width: calc(100% - 120px);
+            /* Calcula o tamanho relativo ao container */
+            border: 2px solid #cccccc;
+            /* Borda cinza clara */
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            margin-bottom: 50px;
+            /* Espaço abaixo do input */
+        }
+        #entrada-palpite:hover{
+            padding: 15px;
+            transition: all 0.5s;
+            background-color: rgb(233, 230, 230);
+            border: 1px solid black;
+            cursor: pointer;
+            box-shadow: 5px 5px 12px black;
+        }
+
+        #botao-palpite {
+            padding: 20px 20px;
+            /* Espaçamento interno */
+            background-color: rgba(1, 174, 29, 0.969);
+            /* Azul vibrante */
+            color: #fff;
+            /* Texto branco */
+            border: none;
+            /* Sem borda */
+            border-radius: 10px;
+            /* Bordas arredondadas */
+            cursor: pointer;
+            /* Cursor de mãozinha */
+            
+        }
+
+        #botao-palpite:hover {
+            background-color: rgba(4, 137, 26, 0.969);
+            border: 1px solid rgb(250, 250, 250);
+            transition: 0.8s;
+            box-shadow: 2px 2px 12px rgba(1, 113, 20, 0.969);
+            /* Azul mais escuro no hover */
+        }
+
+        /* ==================== ESTILO DO RESULTADO DO PALPITE ==================== */
+        #resultado {
+            margin-top: 20px;
+            /* Espaço acima */
+            font-weight: bold;
+            /* Texto em negrito */
+        }
+
+        /* Estilos condicionais para acerto e erro */
+        #resultado.certo {
+            color: green;
+            /* Verde para resposta certa */
+        }
+
+        #resultado.errado {
+            color: red;
+            /* Vermelho para resposta errada */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Estrutura do corpo da página (já vimos no passo anterior) -->
+
+    <h1>Adivinhe o Pokémon</h1>
+
+    <div id="jogo">
+        <img id="imagem-pokemon" src="" alt="Imagem do Pokémon">
+        <!-- Área que contém o jogo completo -->
+        <div id="dicas"></div> <!-- Aqui aparecerão as dicas -->
+        
+        <!-- Imagem do Pokémon (inicialmente vazia) -->
+
+        <input type="text" id="entrada-palpite" placeholder="Digite o nome do Pokémon">
+        <!-- Campo de texto onde o jogador digita o palpite -->
+
+        <button id="botao-palpite">Enviar Palpite</button>
+        <!-- Botão para enviar o palpite -->
+
+        <div id="resultado"></div>
+        <!-- Onde será exibido se o palpite foi certo ou errado -->
+    </div>
+
+    <!-- ==================== SCRIPT DE FUNCIONAMENTO DO JOGO ==================== -->
+    <script>
+        let pokemonAleatorio;
+        // Variável global para guardar o Pokémon atual sorteado para adivinhar
+
+        /* ==================== FUNÇÃO: Buscar um Pokémon aleatório ==================== */
+        async function buscarPokemonAleatorio() {
+            // Define uma função assíncrona chamada "buscarPokemonAleatorio"
+            // "async" permite que a função use "await" para lidar com operações assíncronas, como requisições à internet
+            // O termo "async" transforma essa função em uma função assíncrona.
+            // Isso significa que ela pode conter comandos que demoram (como buscar dados da internet)
+            // e que esses comandos não travam o funcionamento do restante do site.
+
+            const id = Math.floor(Math.random() * 898) + 1;
+            // Math.random() -> Gera número aleatório entre 0 e 1
+            // Multiplicamos por 898 para pegar de 1 até 898 (quantidade de Pokémons conhecidos)
+            // Math.floor() -> Arredonda para baixo para obter um número inteiro
+
+            const url = `https://pokeapi.co/api/v2/pokemon/${id}`;
+            // Monta a URL da API PokeAPI para buscar o Pokémon pelo ID sorteado
+
+            const response = await fetch(url);
+            // fetch(url) -> Faz uma requisição para a internet para buscar os dados do Pokémon
+            // await -> Espera a resposta chegar antes de continuar o código
+
+            const data = await response.json();
+            // .json() -> Converte a resposta da API (que vem em texto) para objeto JavaScript
+
+            return data;
+            // Retorna o objeto Pokémon para quem chamou a função
+        }
+
+        /* ==================== FUNÇÃO: Mostrar as dicas e a imagem do Pokémon ==================== */
+        function exibirDicas(pokemon) {
+            const dicas = document.getElementById('dicas');
+            const imagemPokemon = document.getElementById('imagem-pokemon');
+
+            dicas.innerHTML = `
+                <p><strong>Tipo:</strong> ${pokemon.types.map(type => type.type.name).join(', ')}</p>
+                <p><strong>Altura:</strong> ${pokemon.height / 10}m</p>
+                <p><strong>Peso:</strong> ${pokemon.weight / 10}kg</p>
+                <p><strong>Habilidades:</strong> ${pokemon.abilities.map(ability => ability.ability.name).join(', ')}</p>
+            `;
+            console.log(pokemon);
+            // Sobre as dicas:
+            // pokemon.types -> é uma lista de tipos (ex: fogo, água)
+            // map() -> percorre cada tipo para pegar o nome
+            // join(', ') -> junta os nomes separados por vírgula
+            //
+            // pokemon.height -> altura do Pokémon em decímetros (dividimos por 10 para metros)
+            // pokemon.weight -> peso do Pokémon em hectogramas (dividimos por 10 para kg)
+
+            imagemPokemon.src = pokemon.sprites.other['official-artwork'].front_default || pokemon.sprites.front_default;
+            // Define a imagem do Pokémon
+            // Preferência para imagem oficial, caso não exista, usa outra padrão
+        }
+
+        /* ==================== FUNÇÃO: Verificar se o palpite está correto ==================== */
+        function verificarPalpite(palpite, pokemon) {
+            const resultado = document.getElementById('resultado');
+
+            const palpiteNormalizado = palpite.trim().toLowerCase();
+            // .trim() -> Remove espaços em branco no início e fim
+            // .toLowerCase() -> Converte todo o texto para minúsculas
+
+            const nomePokemonNormalizado = pokemon.name.toLowerCase();
+            // Também convertemos o nome correto para minúsculo para comparar de forma justa
+
+            if (palpiteNormalizado === nomePokemonNormalizado) {
+                // Se o palpite for exatamente igual ao nome do Pokémon
+                resultado.textContent = "Parabéns! Você acertou!";
+                resultado.className = "certo";
+                // Mudamos a cor para verde
+
+                document.getElementById('imagem-pokemon').style.filter = "none";
+                document.getElementById('imagem-pokemon').style.opacity = "1";
+                // Remove o filtro da imagem para mostrar ela claramente
+
+                // Espera 3 segundos antes de iniciar novo jogo e poder ver a imagem
+                setTimeout(iniciarNovoJogo, 3000); // Modificado aqui
+
+                // Chama a função para iniciar um novo jogo
+            } else {
+                resultado.textContent = "Errado! Tente novamente.";
+                resultado.className = "errado";
+                // Muda a mensagem para vermelho informando que errou
+            }
+        }
+
+        /* ==================== FUNÇÃO: Iniciar um Novo Jogo ==================== */
+        async function iniciarNovoJogo() {
+            pokemonAleatorio = await buscarPokemonAleatorio();
+            // Busca e guarda o novo Pokémon aleatório
+
+            exibirDicas(pokemonAleatorio);
+            // Mostra as dicas baseadas no novo Pokémon
+
+            document.getElementById('entrada-palpite').value = "";
+            // Limpa o campo de texto
+
+            document.getElementById('resultado').textContent = "";
+            // Limpa o resultado da tentativa anterior
+
+            document.getElementById('imagem-pokemon').style.filter = "blur(5px) grayscale(100%) brightness(0) contrast(200%)";
+            document.getElementById('imagem-pokemon').style.opacity = "0.7";
+            // Aplica novamente o filtro de silhueta
+        }
+
+        /* ==================== EVENTO: Quando clicar no botão de enviar palpite ==================== */
+        document.getElementById('botao-palpite').addEventListener('click', function () {
+            const palpite = document.getElementById('entrada-palpite').value;
+            // Pega o que o jogador digitou no campo
+
+            verificarPalpite(palpite, pokemonAleatorio);
+            // Chama a função que verifica se o palpite está certo
+        });
+
+        /* ==================== INICIALIZAÇÃO: Quando a página terminar de carregar ==================== */
+        window.onload = iniciarNovoJogo;
+        // window.onload -> é chamado automaticamente quando a página termina de carregar
+        // Assim, o jogo já começa sem o jogador precisar clicar em nada
+    </script>
+</body>
+
+</html>
